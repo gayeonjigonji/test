@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>쿠키 오븐 - 식재료 권장기간 관리</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome 아이콘 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 쿠키런 글씨체 (CookieRun) 웹폰트 불러오기 */
+        @font-face {
+            font-family: 'CookieRun-Regular';
+            src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/CookieRun-Regular.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'CookieRun-Bold';
+            src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/CookieRun-Bold.woff') format('woff');
+            font-weight: 700;
+            font-style: normal;
+        }
+        body {
+            font-family: 'CookieRun-Regular', sans-serif;
+            background-color: #FFF8EE;
+            background-image: radial-gradient(#FDE6C4 2px, transparent 2px);
+            background-size: 28px 28px;
+        }
+        h1, h2, h3, strong, button {
+            font-family: 'CookieRun-Bold', 'CookieRun-Regular', sans-serif;
+        }
+        /* 오븐 유리창 반사광 및 내부 열기 그라데이션 */
+        .oven-window {
+            background: linear-gradient(180deg, #3D281E 0%, #523526 60%, #7C4426 100%);
+            box-shadow: inset 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 -6px 20px rgba(255, 140, 50, 0.25);
+        }
+        .oven-glass-glare {
+            background: linear-gradient(125deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 35%, transparent 36%);
+        }
+        /* 오븐 다이얼 버튼 효과 */
+        .oven-knob {
+            box-shadow: 0 4px 0 #C28A5B, 0 6px 10px rgba(92, 58, 33, 0.2);
+            transition: transform 0.2s ease;
+        }
+        .oven-knob:hover {
+            transform: rotate(35deg);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"CookieRun-Regular"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-[#5C3A21] min-h-screen flex flex-col items-center py-4 px-3 sm:py-8 sm:px-6">
+
+    <!-- 전체 오븐 본체 프레임 -->
+    <div class="max-w-4xl w-full bg-[#FFEAD2] rounded-[2.5rem] border-[6px] border-[#E0A97B] shadow-[0_14px_0_#C98E5E,0_20px_35px_rgba(92,58,33,0.18)] overflow-hidden">
+        
+        <!-- 1. 오븐 상단 조작 패널 (다이얼 & 디지털 디스플레이) -->
+        <header class="bg-[#F9D5B0] border-b-[5px] border-[#E0A97B] px-5 py-4 sm:px-8 sm:py-5 flex flex-wrap items-center justify-between gap-4">
+            <!-- 왼쪽: 오븐 타이틀 & 상태 전광판 -->
+            <div class="flex items-center space-x-3.5">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 bg-[#FF8A5B] rounded-2xl border-4 border-[#FFF9F2] shadow-md flex items-center justify-center text-white text-2xl sm:text-3xl">
+                    <i class="fa-solid fa-cookie-bite"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-bold text-[#5C3A21] tracking-tight">말랑 쿠키 오븐</h1>
+                        <span class="text-[11px] bg-[#FF8A5B] text-white px-2.5 py-0.5 rounded-full shadow-sm" style="font-size: 12px;">ON · 자동저장</span>
+                    </div>
+                    <!-- 오븐 디지털 표시창 느낌 -->
+                    <div class="mt-1 bg-[#3D281E] text-[#FFB86C] text-xs px-3 py-1 rounded-lg border-2 border-[#B88256] inline-flex items-center gap-2 shadow-inner">
+                        <span class="w-2 h-2 rounded-full bg-[#FF6B6B] animate-ping"></span>
+                        <span>식재료 신선도 예열 중...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 오른쪽: 귀여운 오븐 다이얼 노브 3개 -->
+            <div class="flex items-center space-x-3 self-end sm:self-center">
+                <div class="flex flex-col items-center">
+                    <div class="oven-knob w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#FFF9F2] border-4 border-[#D69A6A] flex items-center justify-center cursor-pointer" title="온도 조절">
+                        <div class="w-1.5 h-4 bg-[#FF8A5B] rounded-full -translate-y-1"></div>
+                    </div>
+                    <span class="text-[10px] text-[#8C5E3C] mt-1 font-bold" style="font-size: 24px;">신선도</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div class="oven-knob w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#FFF9F2] border-4 border-[#D69A6A] flex items-center justify-center cursor-pointer" title="타이머">
+                        <div class="w-1.5 h-4 bg-[#FF8A5B] rounded-full -translate-y-1 rotate-45"></div>
+                    </div>
+                    <span class="text-[10px] text-[#8C5E3C] mt-1 font-bold" style="font-size: 24px;">타이머</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 오븐 손잡이 장식 바 -->
+        <div class="bg-[#FFEAD2] pt-4 px-8 flex justify-center">
+            <div class="w-3/4 sm:w-1/2 h-4 bg-gradient-to-b from-[#FFFDF9] to-[#E6C7A8] rounded-full border-2 border-[#C98E5E] shadow-[0_4px_6px_rgba(92,58,33,0.2)]"></div>
+        </div>
+
+        <!-- 메인 컨테이너 -->
+        <main class="p-4 sm:p-7 space-y-7">
+            
+            <!-- 2. 베이킹 트레이 (식재료 등록 폼 섹션) -->
+            <section class="bg-[#FFFDF9] rounded-[1.8rem] border-4 border-[#E6B88A] p-5 sm:p-6 shadow-[0_6px_0_#E6B88A] relative">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg sm:text-xl font-bold text-[#5C3A21] flex items-center">
+                        <span class="w-8 h-8 rounded-full bg-[#FFE2C6] text-[#FF7A45] flex items-center justify-center mr-2.5 text-sm">
+                            <i class="fa-solid fa-utensils"></i>
+                        </span>
+                        베이킹 트레이에 재료 올리기
+                    </h2>
+                    <span class="text-xs text-[#A3744F] hidden sm:inline">재료를 등록하면 오븐에 보관돼요!</span>
+                </div>
+                
+                <form id="foodForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- 보관 방식 선택 (냉장 / 냉동 토글 버튼) -->
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-bold text-[#7A5030] mb-1.5">🌡️ 보관 방식 선택 (선택 시 권장기간 자동 변경!)</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button type="button" id="btnFridge" class="storage-btn active-storage bg-[#E3FAFC] border-4 border-[#3BC9DB] text-[#0B7285] font-bold py-2.5 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2 transition">
+                                <span class="text-lg">❄️</span> 냉장 보관 (시원하게)
+                            </button>
+                            <button type="button" id="btnFreezer" class="storage-btn bg-[#FFF8EE] border-2 border-[#E6B88A] text-[#8C5E3C] font-bold py-2.5 px-4 rounded-2xl hover:bg-[#EDF2FF] flex items-center justify-center gap-2 transition">
+                                <span class="text-lg">🧊</span> 냉동 보관 (꽁꽁 얼리기)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 음식 카테고리 선택 (세분화 + 현실적 기준 반영) -->
+                    <div>
+                        <label for="category" class="block text-sm font-bold text-[#7A5030] mb-1.5">🍳 음식 종류</label>
+                        <select id="category" class="w-full rounded-2xl border-2 border-[#E6B88A] p-3 bg-[#FFF8EE] text-[#5C3A21] focus:bg-white focus:ring-4 focus:ring-[#FF8A5B]/25 focus:border-[#FF8A5B] outline-none transition">
+                            <option value="dairy">🥛 우유 / 유제품 (냉장 14일 / 냉동 30일)</option>
+                            <option value="meat">🥩 생고기 / 정육 (냉장 4일 / 냉동 180일)</option>
+                            <option value="seafood">🐟 생선 / 해산물 (냉장 2일 / 냉동 90일)</option>
+                            <option value="leaf_veg">🥬 잎채소 (상추·시금치 등 5일 / 냉동 30일)</option>
+                            <option value="root_veg">🥕 뿌리채소 (감자·양파·당근 21일 / 냉동 60일)</option>
+                            <option value="fruit">🍎 과일류 (냉장 14일 / 냉동 120일)</option>
+                    <!-- 음식 카테고리 선택 (보관 방식에 따라 목록이 동적으로 변경됨) -->
+                    <div>
+                        <label for="category" class="block text-sm font-bold text-[#7A5030] mb-1.5">🍳 음식 종류</label>
+                        </div></select>
+                            <!-- 자바스크립트에서 냉장/냉동에 맞춰 옵션을 자동으로 채워줍니다 -->
+                        
+                    </div>
+
+                    <!-- 음식 이름 입력 -->
+                    <div>
+                        <label for="foodName" class="block text-sm font-bold text-[#7A5030] mb-1.5">🏷️ 음식 이름</label>
+                        <input type="text" id="foodName" placeholder="예: 초코칩 반죽, 딸기우유, 삼겹살" required="" class="w-full rounded-2xl border-2 border-[#E6B88A] p-3 bg-[#FFF8EE] text-[#5C3A21] placeholder-[#C49E7C] focus:bg-white focus:ring-4 focus:ring-[#FF8A5B]/25 focus:border-[#FF8A5B] outline-none transition">
+                    </div>
+
+                    <!-- 구매 날짜 입력 -->
+                    <div>
+                        <label for="purchaseDate" class="block text-sm font-bold text-[#7A5030] mb-1.5">📅 구매한 날짜</label>
+                        <input type="date" id="purchaseDate" required="" class="w-full rounded-2xl border-2 border-[#E6B88A] p-3 bg-[#FFF8EE] text-[#5C3A21] focus:bg-white focus:ring-4 focus:ring-[#FF8A5B]/25 focus:border-[#FF8A5B] outline-none transition">
+                    </div>
+
+                    <!-- 권장 보관 일수 (자동 입력 및 수정 가능) -->
+                    <div>
+                        <label for="recommendedDays" class="block text-sm font-bold text-[#7A5030] mb-1.5">⏳ 권장 보관 일수</label>
+                        <div class="relative">
+                            <input type="number" id="recommendedDays" min="1" max="365" value="7" required="" class="w-full rounded-2xl border-2 border-[#E6B88A] p-3 bg-[#FFF8EE] text-[#5C3A21] focus:bg-white focus:ring-4 focus:ring-[#FF8A5B]/25 focus:border-[#FF8A5B] outline-none transition">
+                            <span class="absolute right-4 top-3.5 text-[#A3744F] text-sm font-bold">일 동안</span>
+                        </div>
+                    </div>
+
+                    <!-- 예상 권장기한 미리보기 및 등록 버튼 -->
+                    <div class="md:col-span-2 flex flex-col sm:flex-row items-center justify-between bg-[#FFF1DF] p-4 rounded-2xl border-2 border-dashed border-[#E0A97B] mt-1 gap-4">
+                        <div class="text-sm text-[#6E472B] flex items-center">
+                            <i class="fa-solid fa-bell text-[#FF8A5B] text-lg mr-2"></i>
+                            <div>
+                                <span class="block text-xs text-[#9C6F4C]">다 구워지는(권장) 날짜</span>
+                                <strong id="previewExpiryDate" class="text-base text-[#E05A2B]">계산 중...</strong>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full sm:w-auto bg-[#FF8A5B] hover:bg-[#F5733F] text-white font-bold py-3.5 px-7 rounded-2xl shadow-[0_4px_0_#C95426] active:translate-y-1 active:shadow-none transition flex items-center justify-center text-base">
+                            <i class="fa-solid fa-fire-burner mr-2"></i> 오븐에 쏙 넣기!
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- 3. 오븐 유리창 내부 (저장된 식재료 목록 섹션) -->
+            <section class="oven-window rounded-[2rem] border-[6px] border-[#8C5E3C] p-5 sm:p-6 relative overflow-hidden">
+                <!-- 유리창 빛 반사 효과 -->
+                <div class="oven-glass-glare absolute inset-0 pointer-events-none"></div>
+
+                <!-- 오븐 내부 상단 바 -->
+                <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between mb-5 gap-3 border-b border-[#8C5E3C]/50 pb-4">
+                    <h2 class="text-lg sm:text-xl font-bold text-[#FFE8CC] flex items-center">
+                        <i class="fa-solid fa-lightbulb text-[#FFD166] mr-2.5 drop-shadow-[0_0_8px_rgba(255,209,102,0.8)]"></i>
+                        오븐 속 보관함
+                        <span id="itemCount" class="ml-2.5 bg-[#FF8A5B] text-white text-xs font-bold px-3 py-0.5 rounded-full shadow">0</span>
+                    </h2>
+                    
+                    <!-- 정렬 및 정리 버튼 -->
+                    <div class="flex space-x-2">
+                        <button id="sortBtn" class="text-xs bg-[#5C3A21] border-2 border-[#A3744F] hover:bg-[#704729] text-[#FFE8CC] px-3.5 py-2 rounded-xl font-bold transition shadow-sm">
+                            <i class="fa-solid fa-arrow-down-short-wide mr-1 text-[#FFD166]"></i> 임박순 정렬
+                        </button>
+                        <button id="clearExpiredBtn" class="text-xs bg-[#5C3A21] border-2 border-[#D9534F] hover:bg-[#7A2E2C] text-[#FFB8B8] px-3.5 py-2 rounded-xl font-bold transition shadow-sm">
+                            <i class="fa-solid fa-broom mr-1"></i> 탄 음식(만료) 비우기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 리스트 컨테이너 (오븐 그릴 선반 느낌) -->
+                <div id="foodList" class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- 자바스크립트로 카드가 동적 생성됩니다 -->
+                </div>
+
+                <!-- 빈 상태 안내 메시지 -->
+                <div id="emptyState" class="relative z-10 hidden bg-[#4A3022]/80 rounded-2xl border-2 border-dashed border-[#A3744F] p-10 text-center my-2">
+                    <div class="text-5xl mb-3">🍪</div>
+                    <p class="text-[#FFE8CC] font-bold text-lg">오븐 안이 텅 비어있어요!</p>
+                    <p class="text-[#D4B08C] text-sm mt-1">위 트레이에서 구매한 식재료를 넣어보세요~</p>
+                </div>
+
+                <!-- 오븐 내부 하단 열선(히터) 장식 -->
+                <div class="relative z-10 mt-6 pt-2 flex justify-center space-x-6 opacity-80">
+                    <div class="h-2 w-1/3 rounded-full bg-gradient-to-r from-[#FF5E3A] via-[#FF9500] to-[#FF5E3A] shadow-[0_0_12px_#FF7A00]"></div>
+                    <div class="h-2 w-1/3 rounded-full bg-gradient-to-r from-[#FF5E3A] via-[#FF9500] to-[#FF5E3A] shadow-[0_0_12px_#FF7A00]"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- 알림 토스트 메시지 (alert 대체) -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-[#5C3A21] border-2 border-[#FFD166] text-[#FFF8EE] px-5 py-3.5 rounded-2xl shadow-xl transform translate-y-24 opacity-0 transition-all duration-300 flex items-center space-x-2.5 z-50">
+        <i class="fa-solid fa-bell text-[#FFD166] text-lg"></i>
+        <span id="toastMsg" class="text-sm font-bold">메시지</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 상태 관리 및 초기 설정
+        // ==========================================
+        const STORAGE_KEY = 'smart_fridge_items_v1';
+        let foodItems = [];
+        let currentStorageType = 'fridge'; // 'fridge' (냉장) 또는 'freezer' (냉동)
+
+        // DOM 요소 참조
+        const foodForm = document.getElementById('foodForm');
+        const btnFridge = document.getElementById('btnFridge');
+        const btnFreezer = document.getElementById('btnFreezer');
+        const categorySelect = document.getElementById('category');
+        const foodNameInput = document.getElementById('foodName');
+        const purchaseDateInput = document.getElementById('purchaseDate');
+        const recommendedDaysInput = document.getElementById('recommendedDays');
+        const previewExpiryDate = document.getElementById('previewExpiryDate');
+        const foodListContainer = document.getElementById('foodList');
+        const emptyState = document.getElementById('emptyState');
+        const itemCountBadge = document.getElementById('itemCount');
+        const sortBtn = document.getElementById('sortBtn');
+        const clearExpiredBtn = document.getElementById('clearExpiredBtn');
+
+        // 카테고리별 아이콘, 라벨 및 보관 방식(fridge / freezer)별 전용 옵션 매핑
+        const categoryMeta = {
+            // ❄️ 냉장 전용 카테고리
+            dairy:        { icon: '🥛', label: '우유 / 유제품',      days: 14,  storage: 'fridge',  optionText: '🥛 우유 / 유제품 (14일)' },
+            egg:          { icon: '🥚', label: '계란류',            days: 30,  storage: 'fridge',  optionText: '🥚 계란류 (30일)' },
+            leaf_veg:     { icon: '🥬', label: '잎채소',            days: 5,   storage: 'fridge',  optionText: '🥬 잎채소 (상추·시금치 등 5일)' },
+            root_veg:     { icon: '🥕', label: '뿌리채소',          days: 21,  storage: 'fridge',  optionText: '🥕 뿌리채소 (감자·양파·당근 21일)' },
+            fruit:        { icon: '🍎', label: '과일류',            days: 14,  storage: 'fridge',  optionText: '🍎 과일류 (사과·딸기 등 14일)' },
+            kimchi:       { icon: '🫙', label: '김치 / 장아찌',     days: 45,  storage: 'fridge',  optionText: '🫙 김치 / 장아찌류 (45일)' },
+            fridge_meat:  { icon: '🥩', label: '생고기 / 정육',     days: 4,   storage: 'fridge',  optionText: '🥩 생고기 / 정육 (4일)' },
+            fridge_fish:  { icon: '🐟', label: '생선 / 해산물',     days: 2,   storage: 'fridge',  optionText: '🐟 생선 / 해산물 (2일)' },
+            sidedish:     { icon: '🍱', label: '반찬 / 국·찌개',    days: 5,   storage: 'fridge',  optionText: '🍱 일반 반찬 / 국·찌개 (5일)' },
+
+            // 🧊 냉동 전용 카테고리
+            frozen_meat:  { icon: '🍖', label: '냉동육 (소·돼지·닭)', days: 180, storage: 'freezer', optionText: '🍖 냉동육 (소·돼지·닭 180일)' },
+            frozen_fish:  { icon: '🦐', label: '냉동 생선 / 해산물', days: 90,  storage: 'freezer', optionText: '🦐 냉동 생선 / 해산물 (90일)' },
+            frozen_food:  { icon: '🥟', label: '시판 냉동식품',      days: 120, storage: 'freezer', optionText: '🥟 시판 냉동식품 (만두·너겟 120일)' },
+            frozen_veg:   { icon: '🫐', label: '냉동 과일 / 채소',   days: 90,  storage: 'freezer', optionText: '🫐 냉동 과일 / 손질 채소 (90일)' },
+            frozen_bread: { icon: '🍞', label: '소분 밥 / 빵·떡류',  days: 60,  storage: 'freezer', optionText: '🍞 소분 밥 / 빵·떡류 (60일)' },
+            frozen_side:  { icon: '🍲', label: '냉동 국·반찬류',     days: 45,  storage: 'freezer', optionText: '🍲 소분 국·찌개 / 반찬류 (45일)' },
+
+            // 공통 (직접 입력)
+            custom:       { icon: '🍪', label: '기타',              days: 7,   storage: 'both',    optionText: '✏️ 직접 기간 입력' }
+        };
+
+        // ==========================================
+        // 2. 유틸리티 함수 (날짜 계산 및 알림)
+        // ==========================================
+        
+        // 오늘 날짜를 YYYY-MM-DD 형식으로 반환
+        function getTodayString() {
+            const today = new Date();
+            const offset = today.getTimezoneOffset() * 60000;
+            return new Date(today.getTime() - offset).toISOString().split('T')[0];
+        }
+
+        // 특정 날짜에 일수를 더한 날짜(YYYY-MM-DD) 반환
+        function calculateExpiryDate(startDateStr, daysToAdd) {
+            const date = new Date(startDateStr);
+            date.setDate(date.getDate() + parseInt(daysToAdd, 10));
+            return date.toISOString().split('T')[0];
+        }
+
+        // 오늘 기준으로 남은 일수(D-Day) 계산
+        function getRemainingDays(expiryDateStr) {
+            const today = new Date(getTodayString());
+            const expiry = new Date(expiryDateStr);
+            const diffTime = expiry - today;
+            return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        }
+
+        // 토스트 알림 띄우기
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            toastMsg.textContent = message;
+            
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 2500);
+        }
+
+        // 예상 권장기한 미리보기 업데이트
+        function updatePreview() {
+            const pDate = purchaseDateInput.value;
+            const days = recommendedDaysInput.value;
+            if (pDate && days) {
+                const expDate = calculateExpiryDate(pDate, days);
+                const dDay = getRemainingDays(expDate);
+                const dDayText = dDay === 0 ? '오늘까지!' : (dDay > 0 ? `${dDay}일 남음` : `${Math.abs(dDay)}일 지남`);
+                previewExpiryDate.textContent = `${expDate} (${dDayText})`;
+            }
+        }
+
+        // 선택된 카테고리 및 보관 방식(냉장/냉동)에 맞춰 권장 일수 자동 업데이트
+        function syncRecommendedDays() {
+            const catKey = categorySelect.value;
+            const meta = categoryMeta[catKey] || categoryMeta.custom;
+            recommendedDaysInput.value = meta.days;
+            updatePreview();
+        }
+
+        // 현재 보관 방식(냉장/냉동)에 맞는 음식 종류 목록만 드롭다운에 렌더링
+        function updateCategoryOptions() {
+            categorySelect.innerHTML = '';
+            Object.entries(categoryMeta).forEach(([key, meta]) => {
+                if (meta.storage === currentStorageType || meta.storage === 'both') {
+                    const option = document.createElement('option');
+                    option.value = key;
+                    option.textContent = meta.optionText;
+                    categorySelect.appendChild(option);
+                }
+            });
+            syncRecommendedDays();
+        }
+
+        // 보관 방식 버튼 스타일 전환
+        function setStorageType(type) {
+            currentStorageType = type;
+            if (type === 'fridge') {
+                btnFridge.className = 'storage-btn active-storage bg-[#E3FAFC] border-4 border-[#3BC9DB] text-[#0B7285] font-bold py-2.5 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2 transition';
+                btnFreezer.className = 'storage-btn bg-[#FFF8EE] border-2 border-[#E6B88A] text-[#8C5E3C] font-bold py-2.5 px-4 rounded-2xl hover:bg-[#EDF2FF] flex items-center justify-center gap-2 transition';
+            } else {
+                btnFreezer.className = 'storage-btn active-storage bg-[#EDF2FF] border-4 border-[#5C7CFA] text-[#364FC7] font-bold py-2.5 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2 transition';
+                btnFridge.className = 'storage-btn bg-[#FFF8EE] border-2 border-[#E6B88A] text-[#8C5E3C] font-bold py-2.5 px-4 rounded-2xl hover:bg-[#E3FAFC] flex items-center justify-center gap-2 transition';
+            }
+            updateCategoryOptions();
+        }
+
+        // ==========================================
+        // 3. 로컬 스토리지 저장 및 불러오기
+        // ==========================================
+        function loadItems() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                foodItems = saved ? JSON.parse(saved) : [];
+            } catch (e) {
+                console.error('데이터 불러오기 실패:', e);
+                foodItems = [];
+            }
+        }
+
+        function saveItems() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(foodItems));
+                renderList();
+            } catch (e) {
+                showToast('저장 공간이 부족하여 저장하지 못했습니다.');
+            }
+        }
+
+        // ==========================================
+        // 4. UI 렌더링 로직 (오븐 속 베이킹 카드 스타일)
+        // ==========================================
+        function renderList() {
+            foodListContainer.innerHTML = '';
+            itemCountBadge.textContent = foodItems.length;
+
+            if (foodItems.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            // 기본으로 권장기한 임박순 정렬
+            const sortedItems = [...foodItems].sort((a, b) => new Date(a.expiryDate) - new Date(b.expiryDate));
+
+            sortedItems.forEach(item => {
+                const remaining = getRemainingDays(item.expiryDate);
+                const meta = categoryMeta[item.category] || categoryMeta.custom;
+                const isFreezer = item.storageType === 'freezer';
+                const storageBadge = isFreezer
+                    ? '<span class="ml-1.5 text-[11px] bg-[#EDF2FF] text-[#364FC7] border border-[#BAC8FF] px-2 py-0.5 rounded-lg">🧊 냉동</span>'
+                    : '<span class="ml-1.5 text-[11px] bg-[#E3FAFC] text-[#0B7285] border border-[#99E9F2] px-2 py-0.5 rounded-lg">❄️ 냉장</span>';
+
+                // 오븐 컨셉에 맞춘 귀여운 상태 뱃지 & 카드 디자인
+                let statusBadgeClass = '';
+                let statusText = '';
+                let cardStyleClass = 'bg-[#FFFDF9] border-[#E6B88A]';
+
+                if (remaining < 0) {
+                    statusBadgeClass = 'bg-[#FFE3E3] text-[#C92A2A] border-[#FFA8A8]';
+                    statusText = `🔥 바싹 탐! (D+${Math.abs(remaining)})`;
+                    cardStyleClass = 'bg-[#FFF5F5] border-[#FFA8A8]';
+                } else if (remaining === 0) {
+                    statusBadgeClass = 'bg-[#FFF3BF] text-[#D9480F] border-[#FFD43B] animate-bounce';
+                    statusText = '⏰ 땡! 오늘까지';
+                    cardStyleClass = 'bg-[#FFFDF9] border-[#FFD43B]';
+                } else if (remaining <= 2) {
+                    statusBadgeClass = 'bg-[#FFE8CC] text-[#D9480F] border-[#FFC078]';
+                    statusText = `♨️ 노릇노릇 D-${remaining}`;
+                    cardStyleClass = 'bg-[#FFFDF9] border-[#FFC078]';
+                } else {
+                    statusBadgeClass = 'bg-[#E6FCF5] text-[#087F5B] border-[#96F2D7]';
+                    statusText = `🌿 신선함 D-${remaining}`;
+                }
+
+                const card = document.createElement('div');
+                card.className = `rounded-3xl p-4 sm:p-5 border-4 ${cardStyleClass} shadow-[0_5px_0_rgba(0,0,0,0.25)] flex flex-col justify-between transition transform hover:-translate-y-1`;
+                
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-2xl bg-[#FFF1DF] border-2 border-[#E6B88A] w-12 h-12 rounded-2xl flex items-center justify-center shadow-inner">${meta.icon}</span>
+                                <div>
+                                    <div class="flex items-center">
+                                        <span class="text-xs font-bold text-[#A3744F]">${meta.label}</span>
+                                        ${storageBadge}
+                                    </div>
+                                    <h3 class="font-bold text-[#5C3A21] text-base sm:text-lg leading-tight mt-0.5">${escapeHTML(item.name)}</h3>
+                                </div>
+                            </div>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-xl border-2 ${statusBadgeClass} whitespace-nowrap shadow-sm">
+                                ${statusText}
+                            </span>
+                        </div>
+                        
+                        <div class="mt-4 pt-3 border-t-2 border-dashed border-[#F0D5B8] grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-[#FFF8EE] p-2 rounded-xl">
+                                <span class="block text-[#A3744F]">구매한 날</span>
+                                <span class="font-bold text-[#5C3A21]">${item.purchaseDate}</span>
+                            </div>
+                            <div class="bg-[#FFF8EE] p-2 rounded-xl">
+                                <span class="block text-[#A3744F]">권장기한 (${item.days}일)</span>
+                                <span class="font-bold text-[#E05A2B]">${item.expiryDate}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3.5 flex justify-end">
+                        <button onclick="deleteItem('${item.id}')" class="text-xs bg-[#FFEAD2] hover:bg-[#FF8A5B] text-[#7A5030] hover:text-white font-bold py-1.5 px-3.5 rounded-xl transition flex items-center">
+                            <i class="fa-solid fa-cookie-bite mr-1.5"></i> 냠냠 완료 (꺼내기)
+                        </button>
+                    </div>
+                `;
+
+                foodListContainer.appendChild(card);
+            });
+        }
+
+        // XSS 방지용 이스케이프 함수
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+
+        // ==========================================
+        // 5. 이벤트 리스너 등록
+        // ==========================================
+        
+        // 냉장 / 냉동 버튼 클릭 이벤트
+        btnFridge.addEventListener('click', () => setStorageType('fridge'));
+        btnFreezer.addEventListener('click', () => setStorageType('freezer'));
+
+        // 카테고리 변경 시 권장 일수 자동 세팅
+        categorySelect.addEventListener('change', (e) => {
+            syncRecommendedDays();
+            if (e.target.value === 'custom') {
+                recommendedDaysInput.focus();
+            }
+        });
+
+        purchaseDateInput.addEventListener('change', updatePreview);
+        recommendedDaysInput.addEventListener('input', updatePreview);
+
+        // 폼 제출 (새 항목 추가)
+        foodForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = foodNameInput.value.trim();
+            const category = categorySelect.value;
+            const purchaseDate = purchaseDateInput.value;
+            const days = parseInt(recommendedDaysInput.value, 10);
+
+            if (!name || !purchaseDate || isNaN(days)) return;
+
+            const newItem = {
+                id: Date.now().toString(),
+                name,
+                category,
+                storageType: currentStorageType,
+                purchaseDate,
+                days,
+                expiryDate: calculateExpiryDate(purchaseDate, days)
+            };
+
+            foodItems.push(newItem);
+            saveItems();
+            
+            foodNameInput.value = '';
+            foodNameInput.focus();
+            showToast(`딩동! '${name}' 재료를 오븐에 넣었어요!`);
+        });
+
+        // 개별 항목 삭제
+        window.deleteItem = function(id) {
+            foodItems = foodItems.filter(item => item.id !== id);
+            saveItems();
+            showToast('오븐에서 꺼내 맛있게 비웠습니다!');
+        };
+
+        // 기한 만료 항목 일괄 삭제
+        clearExpiredBtn.addEventListener('click', () => {
+            const beforeCount = foodItems.length;
+            foodItems = foodItems.filter(item => getRemainingDays(item.expiryDate) >= 0);
+            const deletedCount = beforeCount - foodItems.length;
+            
+            if (deletedCount > 0) {
+                saveItems();
+                showToast(`기한이 지난 ${deletedCount}개의 항목을 깨끗이 비웠어요!`);
+            } else {
+                showToast('기한이 만료된 음식이 없습니다.');
+            }
+        });
+
+        // 임박순 정렬 알림
+        sortBtn.addEventListener('click', () => {
+            renderList();
+            showToast('권장기한이 임박한 순서대로 정렬했어요!');
+        });
+
+        // 초기화 실행
+        window.addEventListener('DOMContentLoaded', () => {
+            purchaseDateInput.value = getTodayString();
+            updateCategoryOptions();
+            loadItems();
+            renderList();
+        });
+    </script>
+</body></html>
