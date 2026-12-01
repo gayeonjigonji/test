@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>말랑 쿠키 오븐 - 식재료 보관 백과사전</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome 아이콘 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 쿠키런 글씨체 (CookieRun) 웹폰트 불러오기 */
+        @font-face {
+            font-family: 'CookieRun-Regular';
+            src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/CookieRun-Regular.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'CookieRun-Bold';
+            src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/CookieRun-Bold.woff') format('woff');
+            font-weight: 700;
+            font-style: normal;
+        }
+        body {
+            font-family: 'CookieRun-Regular', sans-serif;
+            background-color: #FFF8EE;
+            background-image: radial-gradient(#FDE6C4 2px, transparent 2px);
+            background-size: 28px 28px;
+        }
+        h1, h2, h3, strong, button {
+            font-family: 'CookieRun-Bold', 'CookieRun-Regular', sans-serif;
+        }
+        /* 오븐 유리창 반사광 및 내부 열기 그라데이션 */
+        .oven-window {
+            background: linear-gradient(180deg, #3D281E 0%, #523526 60%, #7C4426 100%);
+            box-shadow: inset 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 -6px 20px rgba(255, 140, 50, 0.25);
+        }
+        .oven-glass-glare {
+            background: linear-gradient(125deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 35%, transparent 36%);
+        }
+        /* 오븐 다이얼 버튼 효과 */
+        .oven-knob {
+            box-shadow: 0 4px 0 #C28A5B, 0 6px 10px rgba(92, 58, 33, 0.2);
+            transition: transform 0.2s ease;
+        }
+        .oven-knob:hover {
+            transform: rotate(35deg);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"CookieRun-Regular"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-[#5C3A21] min-h-screen flex flex-col items-center py-4 px-3 sm:py-8 sm:px-6">
+
+    <!-- 전체 오븐 본체 프레임 -->
+    <div class="max-w-4xl w-full bg-[#FFEAD2] rounded-[2.5rem] border-[6px] border-[#E0A97B] shadow-[0_14px_0_#C98E5E,0_20px_35px_rgba(92,58,33,0.18)] overflow-hidden">
+        
+        <!-- 1. 오븐 상단 조작 패널 (다이얼 & 디지털 디스플레이) -->
+        <header class="bg-[#F9D5B0] border-b-[5px] border-[#E0A97B] px-5 py-4 sm:px-8 sm:py-5 flex flex-wrap items-center justify-between gap-4">
+            <!-- 왼쪽: 오븐 타이틀 & 상태 전광판 -->
+            <div class="flex items-center space-x-3.5">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 bg-[#FF8A5B] rounded-2xl border-4 border-[#FFF9F2] shadow-md flex items-center justify-center text-white text-2xl sm:text-3xl">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-bold text-[#5C3A21] tracking-tight">말랑 쿠키 보관 도감</h1>
+                        <span class="text-[11px] bg-[#FF8A5B] text-white px-2.5 py-0.5 rounded-full shadow-sm" style="font-size: 15px;">GUIDE · 정보 사전</span>
+                    </div>
+                    <!-- 오븐 디지털 표시창 느낌 -->
+                    <div class="mt-1 bg-[#3D281E] text-[#FFB86C] text-xs px-3 py-1 rounded-lg border-2 border-[#B88256] inline-flex items-center gap-2 shadow-inner">
+                        <span class="w-2 h-2 rounded-full bg-[#51CF66] animate-pulse"></span>
+                        <span>식재료별 권장 보관기간 &amp; 신선 꿀팁 안내</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 오른쪽: 귀여운 오븐 다이얼 노브 -->
+            <div class="flex items-center space-x-3 self-end sm:self-center">
+                <div class="flex flex-col items-center">
+                    <div class="oven-knob w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#FFF9F2] border-4 border-[#D69A6A] flex items-center justify-center cursor-pointer" title="보관 가이드">
+                        <div class="w-1.5 h-4 bg-[#FF8A5B] rounded-full -translate-y-1"></div>
+                    </div>
+                    <span class="text-[10px] text-[#8C5E3C] mt-1 font-bold">도감모드</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div class="oven-knob w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#FFF9F2] border-4 border-[#D69A6A] flex items-center justify-center cursor-pointer" title="꿀팁 열람">
+                        <div class="w-1.5 h-4 bg-[#FF8A5B] rounded-full -translate-y-1 rotate-45"></div>
+                    </div>
+                    <span class="text-[10px] text-[#8C5E3C] mt-1 font-bold">꿀팁ON</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 오븐 손잡이 장식 바 -->
+        <div class="bg-[#FFEAD2] pt-4 px-8 flex justify-center">
+            <div class="w-3/4 sm:w-1/2 h-4 bg-gradient-to-b from-[#FFFDF9] to-[#E6C7A8] rounded-full border-2 border-[#C98E5E] shadow-[0_4px_6px_rgba(92,58,33,0.2)]"></div>
+        </div>
+
+        <!-- 메인 컨테이너 -->
+        <main class="p-4 sm:p-7 space-y-6">
+            
+            <!-- 2. 베이킹 트레이 (검색 및 필터 영역) -->
+            <section class="bg-[#FFFDF9] rounded-[1.8rem] border-4 border-[#E6B88A] p-5 sm:p-6 shadow-[0_6px_0_#E6B88A]">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <h2 class="text-lg sm:text-xl font-bold text-[#5C3A21] flex items-center">
+                        <span class="w-8 h-8 rounded-full bg-[#FFE2C6] text-[#FF7A45] flex items-center justify-center mr-2.5 text-sm">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                        궁금한 식재료 찾아보기
+                    </h2>
+                    <span class="text-xs text-[#A3744F]">식약처 및 가정 보관 가이드 기준</span>
+                </div>
+
+                <!-- 검색창 & 필터 버튼 -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                    <!-- 검색 입력 -->
+                    <div class="md:col-span-6 relative">
+                        <input type="text" id="searchInput" placeholder="예: 복숭아, 수박, 두부, 삼겹살, 소시지, 김치..." class="w-full rounded-2xl border-2 border-[#E6B88A] py-3 pl-10 pr-4 bg-[#FFF8EE] text-[#5C3A21] placeholder-[#C49E7C] focus:bg-white focus:ring-4 focus:ring-[#FF8A5B]/25 focus:border-[#FF8A5B] outline-none transition">
+                        <i class="fa-solid fa-search absolute left-3.5 top-4 text-[#C49E7C]"></i>
+                    </div>
+
+                    <!-- 보관 방식 필터 탭 -->
+                    <div class="md:col-span-6 grid grid-cols-3 gap-2">
+                        <button type="button" data-filter="all" class="filter-btn bg-[#FF8A5B] text-white border-2 border-[#E06A3B] font-bold py-2.5 px-2 rounded-2xl shadow-sm text-xs sm:text-sm transition">
+                            🍪 전체보기
+                        </button>
+                        <button type="button" data-filter="fridge" class="filter-btn bg-[#FFF8EE] text-[#5C3A21] border-2 border-[#E6B88A] hover:bg-[#E3FAFC] font-bold py-2.5 px-2 rounded-2xl text-xs sm:text-sm transition">
+                            ❄️ 냉장 추천
+                        </button>
+                        <button type="button" data-filter="freezer" class="filter-btn bg-[#FFF8EE] text-[#5C3A21] border-2 border-[#E6B88A] hover:bg-[#EDF2FF] font-bold py-2.5 px-2 rounded-2xl text-xs sm:text-sm transition">
+                            🧊 냉동 가능
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 인기 / 연관 추천 검색어 칩 -->
+                <div class="mt-3.5 pt-3 border-t-2 border-dashed border-[#F0D5B8] flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-bold text-[#A3744F] mr-1">✨ 빠른 검색:</span>
+                    <button type="button" class="quick-tag text-xs bg-[#FFF1DF] hover:bg-[#FF8A5B] text-[#7A5030] hover:text-white border border-[#E6B88A] px-2.5 py-1 rounded-full transition">🍑 복숭아</button>
+                    <button type="button" class="quick-tag text-xs bg-[#FFF1DF] hover:bg-[#FF8A5B] text-[#7A5030] hover:text-white border border-[#E6B88A] px-2.5 py-1 rounded-full transition">🍉 수박</button>
+                    <button type="button" class="quick-tag text-xs bg-[#FFF1DF] hover:bg-[#FF8A5B] text-[#7A5030] hover:text-white border border-[#E6B88A] px-2.5 py-1 rounded-full transition">🧊 두부</button>
+                    <button type="button" class="quick-tag text-xs bg-[#FFF1DF] hover:bg-[#FF8A5B] text-[#7A5030] hover:text-white border border-[#E6B88A] px-2.5 py-1 rounded-full transition">🌭 소시지·햄</button>
+                    <button type="button" class="quick-tag text-xs bg-[#FFF1DF] hover:bg-[#FF8A5B] text-[#7A5030] hover:text-white border border-[#E6B88A] px-2.5 py-1 rounded-full transition">🥑 아보카도</button>
+                    <button type="button" class="quick-tag text-xs bg-[#FFF1DF] hover:bg-[#FF8A5B] text-[#7A5030] hover:text-white border border-[#E6B88A] px-2.5 py-1 rounded-full transition">🍄 버섯</button>
+                    <button type="button" class="quick-tag text-xs bg-[#FFF1DF] hover:bg-[#FF8A5B] text-[#7A5030] hover:text-white border border-[#E6B88A] px-2.5 py-1 rounded-full transition">🍯 소스·잼</button>
+                </div>
+            </section>
+
+            <!-- 3. 오븐 유리창 내부 (식재료 권장 보관기간 도감 카드) -->
+            <section class="oven-window rounded-[2rem] border-[6px] border-[#8C5E3C] p-5 sm:p-6 relative overflow-hidden">
+                <!-- 유리창 빛 반사 효과 -->
+                <div class="oven-glass-glare absolute inset-0 pointer-events-none"></div>
+
+                <!-- 상단 헤더 -->
+                <div class="relative z-10 flex items-center justify-between mb-5 border-b border-[#8C5E3C]/50 pb-3.5">
+                    <h2 class="text-lg sm:text-xl font-bold text-[#FFE8CC] flex items-center">
+                        <i class="fa-solid fa-lightbulb text-[#FFD166] mr-2.5 drop-shadow-[0_0_8px_rgba(255,209,102,0.8)]"></i>
+                        식재료별 권장 보관기간표
+                        <span id="guideCount" class="ml-2.5 bg-[#FF8A5B] text-white text-xs font-bold px-3 py-0.5 rounded-full shadow">0</span>
+                    </h2>
+                    <span class="text-xs text-[#D4B08C] hidden sm:inline">※ 미개봉·적정 온도 보관 기준</span>
+                </div>
+
+                <!-- 도감 카드 그리드 -->
+                <div id="guideGrid" class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- 자바스크립트로 카드 렌더링 -->
+                </div>
+
+                <!-- 검색 결과 없음 -->
+                <div id="noResult" class="relative z-10 hidden bg-[#4A3022]/80 rounded-2xl border-2 border-dashed border-[#A3744F] p-10 text-center my-2">
+                    <div class="text-4xl mb-2">🔍</div>
+                    <p class="text-[#FFE8CC] font-bold text-lg">찾으시는 식재료가 도감에 없어요!</p>
+                    <p class="text-[#D4B08C] text-sm mt-1">다른 검색어로 다시 찾아보시겠어요?</p>
+                </div>
+
+                <!-- 오븐 내부 하단 열선 장식 -->
+                <div class="relative z-10 mt-6 pt-2 flex justify-center space-x-6 opacity-80">
+                    <div class="h-2 w-1/3 rounded-full bg-gradient-to-r from-[#FF5E3A] via-[#FF9500] to-[#FF5E3A] shadow-[0_0_12px_#FF7A00]"></div>
+                    <div class="h-2 w-1/3 rounded-full bg-gradient-to-r from-[#FF5E3A] via-[#FF9500] to-[#FF5E3A] shadow-[0_0_12px_#FF7A00]"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 식재료별 권장 보관기간 데이터베이스 (연관 검색어 대폭 확장!)
+        // ==========================================
+        const storageGuides = [
+            {
+                icon: '🥛',
+                name: '우유 / 액상 유제품',
+                keywords: '우유 흰우유 딸기우유 바나나우유 초코우유 생크림 휘핑크림 요거트 요구르트 그릭요거트 두유 연유 유제품',
+                categoryType: 'fridge',
+                fridgePeriod: '미개봉 10~14일 (개봉 후 3~5일)',
+                freezerPeriod: '냉동 권장 안 함 (분리됨)',
+                tip: '문쪽 선반보다 온도가 일정한 냉장실 안쪽에 보관하면 훨씬 신선해요!'
+            },
+            {
+                icon: '🧀',
+                name: '치즈 / 버터 / 마가린',
+                keywords: '치즈 슬라이스치즈 모짜렐라 피자치즈 체다치즈 크림치즈 리코타치즈 스트링치즈 버터 가염버터 무염버터 마가린',
+                categoryType: 'freezer',
+                fridgePeriod: '2~4주 (14~30일)',
+                freezerPeriod: '2~3개월 (60~90일)',
+                tip: '버터나 피자치즈는 1회분씩 종이호일에 싸서 지퍼백에 냉동하면 오래 써요.'
+            },
+            {
+                icon: '🥚',
+                name: '계란 / 메추리알',
+                keywords: '계란 달걀 유정란 무정란 구운란 맥반석계란 훈제란 메추리알 난류',
+                categoryType: 'fridge',
+                fridgePeriod: '3~5주 (21~35일)',
+                freezerPeriod: '냉동 불가 (껍질 파열)',
+                tip: '물세척하지 말고 둥근 부분이 위로 가도록 냉장실 안쪽에 보관하세요.'
+            },
+            {
+                icon: '🧊',
+                name: '두부 / 어묵 / 묵·콩나물',
+                keywords: '두부 순두부 연두부 부침두부 찌개두부 어묵 오뎅 맛살 크래미 묵 도토리묵 청포묵 콩나물 숙주나물 유부',
+                categoryType: 'fridge',
+                fridgePeriod: '개봉 전 1~2주 / 개봉 후 2~3일',
+                freezerPeriod: '두부·어묵 소분 냉동 1개월 (30일)',
+                tip: '남은 두부는 밀폐용기에 두부가 잠길 만큼 생수를 붓고 소금을 약간 넣어 보관하세요!'
+            },
+            {
+                icon: '🌭',
+                name: '햄 / 소시지 / 베이컨 (가공육)',
+                keywords: '햄 스팸 리챔 소시지 비엔나소시지 후랑크소시지 베이컨 훈제오리 닭가슴살소시지 떡갈비 가공육',
+                categoryType: 'freezer',
+                fridgePeriod: '미개봉 2~4주 / 개봉 후 3~5일',
+                freezerPeriod: '1~2개월 (30~60일)',
+                tip: '통조림 햄(스팸 등) 개봉 후 남은 건 캔째 두지 말고 꼭 밀폐용기에 옮겨 담으세요.'
+            },
+            {
+                icon: '🥩',
+                name: '소고기 / 돼지고기 (생육)',
+                keywords: '소고기 돼지고기 삼겹살 목살 항정살 가브리살 앞다리살 뒷다리살 다짐육 불고기 국거리 스테이크 한우 육회 정육 고기',
+                categoryType: 'freezer',
+                fridgePeriod: '2~5일 (진공포장 7~10일)',
+                freezerPeriod: '6~12개월 (180~365일)',
+                tip: '핏물을 키친타월로 닦고 식용유를 살짝 발라 랩핑 후 냉동하면 누린내가 없어요.'
+            },
+            {
+                icon: '🍗',
+                name: '닭고기 / 오리고기 (가금류)',
+                keywords: '닭고기 닭가슴살 닭다리살 닭봉 닭날개 생닭 백숙용닭 닭볶음탕용 오리고기 생오리 양념육',
+                categoryType: 'freezer',
+                fridgePeriod: '1~2일 (매우 짧음)',
+                freezerPeriod: '6~9개월 (180~270일)',
+                tip: '가금류는 냉장에서 금방 상하므로 바로 먹지 않을 양은 즉시 소분 냉동하세요.'
+            },
+            {
+                icon: '🐟',
+                name: '생선 / 해산물 / 조개류',
+                keywords: '생선 고등어 연어 갈치 삼치 조기 꽁치 오징어 문어 낙지 쭈꾸미 새우 칵테일새우 꽃게 조개 바지락 홍합 전복 굴 해산물 수산물',
+                categoryType: 'freezer',
+                fridgePeriod: '1~2일',
+                freezerPeriod: '2~3개월 (60~90일)',
+                tip: '내장과 비늘을 손질한 뒤 소금을 살짝 뿌려 랩으로 감싸 냉동 보관하세요.'
+            },
+            {
+                icon: '🥬',
+                name: '잎채소 / 열매채소 / 버섯',
+                keywords: '상추 시금치 깻잎 배추 양배추 알배추 청경채 부추 쪽파 미나리 쑥갓 오이 애호박 가지 피망 파프리카 브로콜리 토마토 방울토마토 버섯 팽이버섯 새송이버섯 표고버섯 느타리버섯 채소 야채',
+                categoryType: 'fridge',
+                fridgePeriod: '잎채소 3~7일 / 열매채소·버섯 7~10일',
+                freezerPeriod: '데친 채소·버섯 1~2개월 (30~60일)',
+                tip: '잎채소는 키친타월로 감싸 지퍼백에 세워서 보관하면 무르지 않고 아삭해요!'
+            },
+            {
+                icon: '🥕',
+                name: '뿌리채소 / 양념채소',
+                keywords: '감자 양파 당근 고구마 마늘 깐마늘 다진마늘 생강 대파 무 연근 우엉 도라지 더덕 뿌리채소',
+                categoryType: 'freezer',
+                fridgePeriod: '2~4주 (14~30일)',
+                freezerPeriod: '다진마늘·대파 손질 후 2~3개월',
+                tip: '감자와 양파는 함께 두면 빨리 싹이 트고 무르니 반드시 따로 보관하세요.'
+            },
+            {
+                icon: '🍑',
+                name: '무른 과일 (복숭아·딸기·포도·수박)',
+                keywords: '복숭아 백도 황도 천도복숭아 자두 살구 딸기 블루베리 라즈베리 산딸기 포도 샤인머스켓 거봉 수박 멜론 참외 바나나 망고 키위 아보카도 무화과 과일',
+                categoryType: 'fridge',
+                fridgePeriod: '복숭아·딸기 2~4일 / 수박(자른 것)·포도 5~7일',
+                freezerPeriod: '3~6개월 (스무디·샤베트용)',
+                tip: '복숭아나 바나나는 냉장고에 너무 오래 두면 단맛이 떨어지니 키친타월로 감싸 먹기 1시간 전에 꺼내세요!'
+            },
+            {
+                icon: '🍎',
+                name: '단단한 과일 (사과·배·감귤류)',
+                keywords: '사과 부사 홍로 배 귤 감귤 한라봉 천혜향 레드향 오렌지 자몽 레몬 라임 감 단감 홍시 곶감 석류 과일',
+                categoryType: 'fridge',
+                fridgePeriod: '2~4주 (14~30일)',
+                freezerPeriod: '3~6개월 (착즙·청용)',
+                tip: '사과는 다른 과일을 빨리 익게 하는 에틸렌 가스가 나오니 꼭 단독 밀봉 보관하세요.'
+            },
+            {
+                icon: '🫙',
+                name: '김치 / 장아찌 / 젓갈류',
+                keywords: '김치 배추김치 깍두기 총각김치 열무김치 파김치 갓김치 백김치 동치미 장아찌 깻잎장아찌 마늘쫑장아찌 오징어젓갈 명란젓 낙지젓 반찬',
+                categoryType: 'fridge',
+                fridgePeriod: '1~3개월 (30~90일)',
+                freezerPeriod: '명란젓 소분 냉동 2개월 (김치는 권장 안 함)',
+                tip: '공기와 닿지 않도록 위생비닐로 김치 표면을 꾹 눌러 덮어두면 군내가 안 나요.'
+            },
+            {
+                icon: '🍱',
+                name: '조리된 반찬 / 국·찌개',
+                keywords: '반찬 밑반찬 국 찌개 김치찌개 된장찌개 미역국 볶음 나물 시금치나물 콩나물무침 멸치볶음 진미채 장조림 계란말이 카레 짜장 조리음식',
+                categoryType: 'freezer',
+                fridgePeriod: '국·나물 2~3일 / 마른반찬 5~7일',
+                freezerPeriod: '1~2개월 (30~60일)',
+                tip: '국이나 찌개는 완전히 식힌 뒤 1회분씩 밀폐용기에 담아 냉동하면 편리해요.'
+            },
+            {
+                icon: '🍯',
+                name: '소스 / 잼 / 양념류',
+                keywords: '소스 케첩 마요네즈 머스타드 돈까스소스 굴소스 간장 고추장 된장 쌈장 참기름 들기름 잼 딸기잼 땅콩버터 꿀 시럽 드레싱 샐러드드레싱 양념',
+                categoryType: 'fridge',
+                fridgePeriod: '개봉 후 1~3개월 (마요네즈·드레싱은 1~2개월)',
+                freezerPeriod: '고추장·된장 냉동 시 1년 이상 (얼지 않음)',
+                tip: '잼이나 소스는 물기 묻은 숟가락이 닿으면 곰팡이가 피기 쉬우니 항상 마른 스푼을 쓰세요!'
+            },
+            {
+                icon: '🥟',
+                name: '시판 냉동식품 / 빵·떡·밥류',
+                keywords: '만두 냉동만두 군만두 물만두 너겟 치킨너겟 돈까스 피자 냉동피자 볶음밥 핫도그 감자튀김 아이스크림 식빵 모닝빵 크로와상 베이글 카스테라 케이크 떡 가래떡 백설기 인절미 송편 밥 햇반 냉동밥 냉동식품',
+                categoryType: 'freezer',
+                fridgePeriod: '빵·떡 2~3일 (냉장 시 퍽퍽해짐)',
+                freezerPeriod: '빵·떡 2개월 / 냉동식품 4~6개월',
+                tip: '빵과 떡은 냉장실에 두면 전분이 노화돼 딱딱해지니 바로 냉동실로 보내세요!'
+            }
+        ];
+
+        // ==========================================
+        // 2. 상태 및 렌더링 로직
+        // ==========================================
+        let currentFilter = 'all';
+        let currentSearch = '';
+
+        const guideGrid = document.getElementById('guideGrid');
+        const guideCount = document.getElementById('guideCount');
+        const noResult = document.getElementById('noResult');
+        const searchInput = document.getElementById('searchInput');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const quickTags = document.querySelectorAll('.quick-tag');
+
+        // 공백 제거 및 부분 일치 스마트 검색 함수
+        function smartMatch(item, rawQuery) {
+            const query = rawQuery.replace(/\s+/g, '').toLowerCase();
+            if (!query) return true;
+
+            const targetText = `${item.name} ${item.keywords} ${item.tip}`.replace(/\s+/g, '').toLowerCase();
+            
+            // 1) 기본 포함 여부 확인
+            if (targetText.includes(query)) return true;
+
+            // 2) 2글자 이상 검색 시 앞 2글자 유사 키워드 매칭 (예: '백도복숭아' -> '복숭아' 매칭)
+            if (query.length >= 3) {
+                for (let i = 0; i <= query.length - 2; i++) {
+                    const sub = query.slice(i, i + 2);
+                    if (item.keywords.replace(/\s+/g, '').includes(sub)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function renderGuides() {
+            guideGrid.innerHTML = '';
+
+            const filtered = storageGuides.filter(item => {
+                const matchesFilter = currentFilter === 'all' || item.categoryType === currentFilter;
+                const matchesSearch = smartMatch(item, currentSearch);
+                return matchesFilter && matchesSearch;
+            });
+
+            guideCount.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                noResult.classList.remove('hidden');
+                return;
+            }
+            noResult.classList.add('hidden');
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'bg-[#FFFDF9] rounded-3xl p-4 sm:p-5 border-4 border-[#E6B88A] shadow-[0_5px_0_rgba(0,0,0,0.25)] flex flex-col justify-between transition transform hover:-translate-y-1';
+
+                card.innerHTML = `
+                    <div>
+                        <!-- 상단 아이콘 & 식품명 -->
+                        <div class="flex items-center space-x-3 mb-3.5">
+                            <span class="text-2xl sm:text-3xl bg-[#FFF1DF] border-2 border-[#E6B88A] w-12 h-12 rounded-2xl flex items-center justify-center shadow-inner shrink-0">
+                                ${item.icon}
+                            </span>
+                            <div>
+                                <h3 class="font-bold text-[#5C3A21] text-base sm:text-lg leading-snug">${item.name}</h3>
+                                <span class="text-[11px] text-[#A3744F]">권장 보관 기준 안내</span>
+                            </div>
+                        </div>
+
+                        <!-- 냉장 / 냉동 기간 박스 -->
+                        <div class="space-y-2 text-xs">
+                            <div class="bg-[#E3FAFC] border-2 border-[#99E9F2] rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+                                <span class="font-bold text-[#0B7285] shrink-0">❄️ 냉장 보관</span>
+                                <span class="font-bold text-[#087F5B] text-right">${item.fridgePeriod}</span>
+                            </div>
+                            <div class="bg-[#EDF2FF] border-2 border-[#BAC8FF] rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+                                <span class="font-bold text-[#364FC7] shrink-0">🧊 냉동 보관</span>
+                                <span class="font-bold text-[#3B5BDB] text-right">${item.freezerPeriod}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 하단 보관 꿀팁 -->
+                    <div class="mt-3.5 pt-2.5 border-t-2 border-dashed border-[#F0D5B8] flex items-start gap-2 text-xs text-[#7A5030]">
+                        <span class="text-sm shrink-0">💡</span>
+                        <p class="leading-relaxed">${item.tip}</p>
+                    </div>
+                `;
+
+                guideGrid.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // 3. 이벤트 리스너
+        // ==========================================
+        searchInput.addEventListener('input', (e) => {
+            currentSearch = e.target.value;
+            renderGuides();
+        });
+
+        // 빠른 추천 검색어 태그 클릭 이벤트
+        quickTags.forEach(tag => {
+            tag.addEventListener('click', () => {
+                // 이모지 제거 후 순수 검색어만 추출 (예: '🍑 복숭아' -> '복숭아', '🌭 소시지·햄' -> '소시지')
+                const cleanKeyword = tag.textContent.replace(/^[^\w가-힣]+/, '').split('·')[0].trim();
+                searchInput.value = cleanKeyword;
+                currentSearch = cleanKeyword;
+                renderGuides();
+            });
+        });
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFilter = btn.dataset.filter;
+
+                filterBtns.forEach(b => {
+                    b.className = 'filter-btn bg-[#FFF8EE] text-[#5C3A21] border-2 border-[#E6B88A] hover:bg-[#FFEAD2] font-bold py-2.5 px-2 rounded-2xl text-xs sm:text-sm transition';
+                });
+                btn.className = 'filter-btn bg-[#FF8A5B] text-white border-2 border-[#E06A3B] font-bold py-2.5 px-2 rounded-2xl shadow-sm text-xs sm:text-sm transition';
+
+                renderGuides();
+            });
+        });
+
+        // 초기 렌더링
+        window.addEventListener('DOMContentLoaded', renderGuides);
+    </script>
+</body></html>
