@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>말랑 쿠키 오븐 - 냉장고 파먹기 레시피 북</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome 아이콘 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 쿠키런 글씨체 (CookieRun) 웹폰트 불러오기 */
+        @font-face {
+            font-family: 'CookieRun-Regular';
+            src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/CookieRun-Regular.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'CookieRun-Bold';
+            src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/CookieRun-Bold.woff') format('woff');
+            font-weight: 700;
+            font-style: normal;
+        }
+        body {
+            font-family: 'CookieRun-Regular', sans-serif;
+            background-color: #FFF8EE;
+            background-image: radial-gradient(#FDE6C4 2px, transparent 2px);
+            background-size: 28px 28px;
+        }
+        h1, h2, h3, strong, button {
+            font-family: 'CookieRun-Bold', 'CookieRun-Regular', sans-serif;
+        }
+        /* 오븐 유리창 반사광 및 내부 열기 그라데이션 */
+        .oven-window {
+            background: linear-gradient(180deg, #3D281E 0%, #523526 60%, #7C4426 100%);
+            box-shadow: inset 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 -6px 20px rgba(255, 140, 50, 0.25);
+        }
+        .oven-glass-glare {
+            background: linear-gradient(125deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 35%, transparent 36%);
+        }
+        /* 오븐 다이얼 버튼 효과 */
+        .oven-knob {
+            box-shadow: 0 4px 0 #C28A5B, 0 6px 10px rgba(92, 58, 33, 0.2);
+            transition: transform 0.2s ease;
+        }
+        .oven-knob:hover {
+            transform: rotate(35deg);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"CookieRun-Regular"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-[#5C3A21] min-h-screen flex flex-col items-center py-4 px-3 sm:py-8 sm:px-6">
+
+    <!-- 전체 오븐 본체 프레임 -->
+    <div class="max-w-4xl w-full bg-[#FFEAD2] rounded-[2.5rem] border-[6px] border-[#E0A97B] shadow-[0_14px_0_#C98E5E,0_20px_35px_rgba(92,58,33,0.18)] overflow-hidden">
+        
+        <!-- 1. 오븐 상단 조작 패널 -->
+        <header class="bg-[#F9D5B0] border-b-[5px] border-[#E0A97B] px-5 py-4 sm:px-8 sm:py-5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center space-x-3.5">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 bg-[#FF8A5B] rounded-2xl border-4 border-[#FFF9F2] shadow-md flex items-center justify-center text-white text-2xl sm:text-3xl">
+                    <i class="fa-solid fa-hat-chef"></i>
+                    <span class="text-2xl sm:text-3xl">🍳</span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-bold text-[#5C3A21] tracking-tight">말랑 쿠키 레시피 북</h1>
+                        <span class="text-[11px] bg-[#FF8A5B] text-white px-2.5 py-0.5 rounded-full shadow-sm" style="font-size: 12px;">COOK · 냉파요리</span>
+                    </div>
+                    <div class="mt-1 bg-[#3D281E] text-[#FFB86C] text-xs px-3 py-1 rounded-lg border-2 border-[#B88256] inline-flex items-center gap-2 shadow-inner">
+                        <span class="w-2 h-2 rounded-full bg-[#FFD43B] animate-ping"></span>
+                        <span>남은 재료 쏙쏙 골라 10분 뚝딱 요리!</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 귀여운 오븐 다이얼 노브 -->
+            <div class="flex items-center space-x-3 self-end sm:self-center">
+                <div class="flex flex-col items-center">
+                    <div class="oven-knob w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#FFF9F2] border-4 border-[#D69A6A] flex items-center justify-center cursor-pointer" title="불 세기">
+                        <div class="w-1.5 h-4 bg-[#FF8A5B] rounded-full -translate-y-1"></div>
+                    </div>
+                    <span class="text-[10px] text-[#8C5E3C] mt-1 font-bold">중불조리</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div class="oven-knob w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#FFF9F2] border-4 border-[#D69A6A] flex items-center justify-center cursor-pointer" title="맛있게 굽기">
+                        <div class="w-1.5 h-4 bg-[#FF8A5B] rounded-full -translate-y-1 rotate-45"></div>
+                    </div>
+                    <span class="text-[10px] text-[#8C5E3C] mt-1 font-bold">뚝딱완성</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 오븐 손잡이 장식 바 -->
+        <div class="bg-[#FFEAD2] pt-4 px-8 flex justify-center">
+            <div class="w-3/4 sm:w-1/2 h-4 bg-gradient-to-b from-[#FFFDF9] to-[#E6C7A8] rounded-full border-2 border-[#C98E5E] shadow-[0_4px_6px_rgba(92,58,33,0.2)]"></div>
+        </div>
+
+        <!-- 메인 컨테이너 -->
+        <main class="p-4 sm:p-7 space-y-6">
+            
+            <!-- 2. 베이킹 트레이 (남은 식재료 선택 영역) -->
+            <section class="bg-[#FFFDF9] rounded-[1.8rem] border-4 border-[#E6B88A] p-5 sm:p-6 shadow-[0_6px_0_#E6B88A]">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                    <h2 class="text-lg sm:text-xl font-bold text-[#5C3A21] flex items-center">
+                        <span class="w-8 h-8 rounded-full bg-[#FFE2C6] text-[#FF7A45] flex items-center justify-center mr-2.5 text-sm">
+                            <i class="fa-solid fa-basket-shopping"></i>
+                        </span>
+                        냉장고에 남은 재료를 골라주세요!
+                    </h2>
+                    <button type="button" id="resetIngredientsBtn" class="text-xs bg-[#FFF1DF] hover:bg-[#FF8A5B] text-[#7A5030] hover:text-white border border-[#E6B88A] px-3 py-1.5 rounded-xl font-bold transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> 선택 초기화
+                    </button>
+                </div>
+
+                <p class="text-xs text-[#A3744F] mb-3.5">재료를 여러 개 클릭하면 선택한 재료가 들어가는 레시피를 우선으로 추천해 드려요!</p>
+
+                <!-- 선택 가능한 식재료 칩 그리드 -->
+                <div id="ingredientChips" class="flex flex-wrap gap-2">
+                    <!-- 자바스크립트로 재료 버튼 생성 -->
+                </div>
+
+                <!-- 선택된 재료 요약 바 -->
+                <div id="selectedStatusBar" class="mt-4 pt-3 border-t-2 border-dashed border-[#F0D5B8] flex items-center justify-between text-xs">
+                    <span id="selectedText" class="font-bold text-[#E05A2B]">현재 전체 인기 냉파 레시피를 보여드리고 있어요!</span>
+                    <span id="selectedCountBadge" class="bg-[#FFE2C6] text-[#7A5030] px-2.5 py-0.5 rounded-full font-bold">0개 선택됨</span>
+                </div>
+            </section>
+
+            <!-- 3. 오븐 유리창 내부 (추천 레시피 카드 목록) -->
+            <section class="oven-window rounded-[2rem] border-[6px] border-[#8C5E3C] p-5 sm:p-6 relative overflow-hidden">
+                <!-- 유리창 빛 반사 효과 -->
+                <div class="oven-glass-glare absolute inset-0 pointer-events-none"></div>
+
+                <!-- 상단 헤더 -->
+                <div class="relative z-10 flex items-center justify-between mb-5 border-b border-[#8C5E3C]/50 pb-3.5">
+                    <h2 class="text-lg sm:text-xl font-bold text-[#FFE8CC] flex items-center">
+                        <i class="fa-solid fa-fire text-[#FFD166] mr-2.5 drop-shadow-[0_0_8px_rgba(255,209,102,0.8)]"></i>
+                        추천 냉파 레시피
+                        <span id="recipeCount" class="ml-2.5 bg-[#FF8A5B] text-white text-xs font-bold px-3 py-0.5 rounded-full shadow">0</span>
+                    </h2>
+                    <span class="text-xs text-[#D4B08C] hidden sm:inline">카드를 누르면 조리법이 열려요!</span>
+                </div>
+
+                <!-- 레시피 카드 그리드 -->
+                <div id="recipeGrid" class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- 자바스크립트로 레시피 카드 렌더링 -->
+                </div>
+
+                <!-- 검색 결과 없음 -->
+                <div id="noRecipe" class="relative z-10 hidden bg-[#4A3022]/80 rounded-2xl border-2 border-dashed border-[#A3744F] p-10 text-center my-2">
+                    <div class="text-4xl mb-2">🍽️</div>
+                    <p class="text-[#FFE8CC] font-bold text-lg">선택한 재료 조합의 레시피가 아직 없어요!</p>
+                    <p class="text-[#D4B08C] text-sm mt-1">재료를 조금 줄이거나 '선택 초기화'를 눌러보세요~</p>
+                </div>
+
+                <!-- 오븐 내부 하단 열선 장식 -->
+                <div class="relative z-10 mt-6 pt-2 flex justify-center space-x-6 opacity-80">
+                    <div class="h-2 w-1/3 rounded-full bg-gradient-to-r from-[#FF5E3A] via-[#FF9500] to-[#FF5E3A] shadow-[0_0_12px_#FF7A00]"></div>
+                    <div class="h-2 w-1/3 rounded-full bg-gradient-to-r from-[#FF5E3A] via-[#FF9500] to-[#FF5E3A] shadow-[0_0_12px_#FF7A00]"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- 레시피 상세 조리법 모달창 -->
+    <div id="recipeModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-[#FFFDF9] max-w-lg w-full rounded-[2rem] border-[5px] border-[#E0A97B] shadow-2xl overflow-hidden animate-[fadeIn_0.2s_ease]">
+            <!-- 모달 상단 헤더 -->
+            <div class="bg-[#F9D5B0] px-6 py-4 border-b-4 border-[#E0A97B] flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span id="modalIcon" class="text-3xl bg-[#FFF8EE] w-12 h-12 rounded-2xl border-2 border-[#E0A97B] flex items-center justify-center">🍳</span>
+                    <div>
+                        <h3 id="modalTitle" class="text-lg sm:text-xl font-bold text-[#5C3A21]">레시피 제목</h3>
+                        <span id="modalMeta" class="text-xs text-[#8C5E3C] font-bold">조리시간 10분 · 초간단</span>
+                    </div>
+                </div>
+                <button type="button" id="closeModalBtn" class="w-9 h-9 rounded-full bg-[#FF8A5B] text-white hover:bg-[#E06A3B] flex items-center justify-center shadow">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 모달 본문 -->
+            <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+                <!-- 필요 재료 -->
+                <div class="bg-[#FFF8EE] p-4 rounded-2xl border-2 border-[#E6B88A]">
+                    <span class="block text-xs font-bold text-[#A3744F] mb-1.5">🧺 준비할 재료</span>
+                    <p id="modalIngredients" class="text-sm font-bold text-[#5C3A21] leading-relaxed"></p>
+                </div>
+
+                <!-- 조리 순서 -->
+                <div>
+                    <span class="block text-sm font-bold text-[#5C3A21] mb-2">👩‍🍳 뚝딱 조리 순서</span>
+                    <ol id="modalSteps" class="space-y-2.5 text-sm text-[#6E472B]">
+                        <!-- 단계별 설명 -->
+                    </ol>
+                </div>
+
+                <!-- 셰프 꿀팁 -->
+                <div class="bg-[#E6FCF5] border-2 border-[#96F2D7] p-3.5 rounded-2xl flex items-start gap-2.5 text-xs text-[#087F5B]">
+                    <span class="text-base">✨</span>
+                    <p id="modalTip" class="leading-relaxed font-bold"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 선택 가능한 식재료 목록 & 냉파 레시피 데이터베이스
+        // ==========================================
+        const availableIngredients = [
+            { id: 'egg', label: '🥚 계란' },
+            { id: 'tofu', label: '🧊 두부' },
+            { id: 'spam', label: '🌭 햄·소시지' },
+            { id: 'kimchi', label: '🫙 김치' },
+            { id: 'onion', label: '🧅 양파' },
+            { id: 'green_onion', label: '🌱 대파' },
+            { id: 'potato', label: '🥔 감자' },
+            { id: 'mushroom', label: '🍄 버섯' },
+            { id: 'milk', label: '🥛 우유' },
+            { id: 'cheese', label: '🧀 치즈' },
+            { id: 'tuna', label: '🐟 참치캔' },
+            { id: 'bread', label: '🍞 식빵' }
+        ];
+
+        const recipes = [
+            {
+                id: 1,
+                icon: '🍳',
+                title: '초간단 두부 계란 덮밥',
+                time: '10분',
+                difficulty: '난이도 하',
+                tags: ['tofu', 'egg', 'green_onion'],
+                ingredientsText: '두부 1/2모, 계란 2개, 대파 약간, 간장 2스푼, 굴소스 1스푼, 참기름',
+                steps: [
+                    '두부는 깍둑썰기하고 대파는 송송 썰어주세요.',
+                    '기름 두른 팬에 대파를 볶아 파기름을 낸 뒤 두부를 노릇하게 구워줍니다.',
+                    '간장 2스푼, 굴소스 1스푼, 물 3스푼을 넣고 졸이다가 풀어둔 계란을 빙 둘러 부어주세요.',
+                    '계란이 반숙으로 익으면 따뜻한 밥 위에 얹고 참기름 한 바퀴 두르면 완성!'
+                ],
+                tip: '남은 두부 반 모와 계란만 있으면 고기 없이도 든든한 한 끼가 돼요!'
+            },
+            {
+                id: 2,
+                icon: '🥘',
+                title: '스팸 김치 볶음밥 & 치즈 토핑',
+                time: '12분',
+                difficulty: '난이도 하',
+                tags: ['spam', 'kimchi', 'egg', 'cheese', 'green_onion'],
+                ingredientsText: '신김치 1컵, 스팸(또는 소시지) 1/2캔, 계란 1개, 치즈 1장, 대파, 설탕 0.5스푼',
+                steps: [
+                    '김치와 스팸을 잘게 썰고, 신김치라면 설탕 반 스푼을 미리 섞어 신맛을 잡아주세요.',
+                    '팬에 스팸과 대파를 먼저 볶아 기름을 낸 뒤 김치를 넣고 달달 볶습니다.',
+                    '밥 1공기와 김칫국물 2스푼을 넣고 고슬고슬하게 볶아주세요.',
+                    '위에 치즈와 계란프라이를 올리면 카페 부럽지 않은 김치볶음밥 완성!'
+                ],
+                tip: '마지막에 김가루와 참기름을 살짝 뿌리면 풍미가 2배로 살아납니다.'
+            },
+            {
+                id: 3,
+                icon: '🧀',
+                title: '우유 감자 치즈 수프',
+                time: '15분',
+                difficulty: '난이도 중',
+                tags: ['potato', 'milk', 'onion', 'cheese'],
+                ingredientsText: '감자 2개, 양파 1/2개, 우유 300ml, 슬라이스 치즈 1~2장, 버터(또는 식용유), 소금·후추',
+                steps: [
+                    '감자와 양파는 얇게 채 썰어 전자레인지에 3분간 미리 익혀주세요.',
+                    '냄비에 버터(또는 기름)를 두르고 양파와 감자를 부드럽게 볶아줍니다.',
+                    '우유 300ml를 붓고 중약불에서 감자가 뭉개질 때까지 끓인 뒤 포크나 국자로 으깨주세요.',
+                    '치즈 1~2장을 넣어 녹이고 소금, 후추로 간을 맞추면 고소한 수프 완성!'
+                ],
+                tip: '남은 식빵을 작게 잘라 구워 크루통처럼 띄워 먹으면 더욱 맛있어요!'
+            },
+            {
+                id: 4,
+                icon: '🥪',
+                title: '길거리 계란 양파 토스트',
+                time: '8분',
+                difficulty: '난이도 하',
+                tags: ['bread', 'egg', 'onion', 'cheese', 'spam'],
+                ingredientsText: '식빵 2장, 계란 2개, 양파 1/4개, 햄 약간, 치즈 1장, 설탕, 케첩',
+                steps: [
+                    '계란 2개에 잘게 다진 양파와 햄을 넣고 소금 한 꼬집과 함께 잘 풀어주세요.',
+                    '팬에 식빵 2장을 앞뒤로 노릇노릇하게 먼저 구워 접시에 옮겨둡니다.',
+                    '팬에 계란물을 식빵 크기에 맞춰 네모나게 부쳐주세요.',
+                    '구운 식빵 위에 계란패티, 치즈, 설탕 솔솔, 케첩을 뿌려 덮어주면 완성!'
+                ],
+                tip: '양배추나 대파가 있다면 함께 다져 넣으면 아삭아삭 식감이 최고예요.'
+            },
+            {
+                id: 5,
+                icon: '🍄',
+                title: '버섯 양파 간장 버터 덮밥',
+                time: '10분',
+                difficulty: '난이도 하',
+                tags: ['mushroom', 'onion', 'egg', 'green_onion'],
+                ingredientsText: '버섯(새송이·팽이·표고 등) 1줌, 양파 1/2개, 계란 1개, 간장 2스푼, 올리고당 1스푼',
+                steps: [
+                    '버섯은 먹기 좋게 찢거나 썰고, 양파는 채 썰어 준비합니다.',
+                    '팬에 기름을 두르고 양파가 투명해질 때까지 볶다가 버섯을 넣고 함께 볶아주세요.',
+                    '간장 2스푼, 올리고당(또는 설탕) 1스푼, 물 2스푼을 넣고 윤기 나게 졸입니다.',
+                    '밥 위에 볶은 버섯양파를 듬뿍 올리고 반숙 계란프라이를 얹으면 완성!'
+                ],
+                tip: '시들기 직전의 버섯과 자투리 양파를 한 번에 처리하기 딱 좋은 레시피예요.'
+            },
+            {
+                id: 6,
+                icon: '🐟',
+                title: '참치 두부 김치 찌개',
+                time: '15분',
+                difficulty: '난이도 하',
+                tags: ['tuna', 'tofu', 'kimchi', 'onion', 'green_onion'],
+                ingredientsText: '참치캔 1개, 김치 1컵, 두부 1/2모, 양파 1/2개, 대파, 고춧가루 1스푼, 물 2컵',
+                steps: [
+                    '냄비에 참치캔 기름을 먼저 두르고 송송 썬 김치를 달달 볶아주세요.',
+                    '물 2컵(쌀뜨물이면 더 좋아요)과 고춧가루 1스푼, 다진 마늘 반 스푼을 넣고 끓입니다.',
+                    '국물이 끓어오르면 참치 살과 썬 두부, 양파를 넣고 5분간 더 끓여주세요.',
+                    '마지막에 어슷 썬 대파를 올리고 한소끔 끓이면 깊은 맛의 찌개 완성!'
+                ],
+                tip: '멸치육수나 사골육수 없이도 참치 기름만으로 감칠맛이 폭발합니다!'
+            },
+            {
+                id: 7,
+                icon: '🥛',
+                title: '전자레인지 5분 우유 계란찜',
+                time: '5분',
+                difficulty: '난이도 하',
+                tags: ['egg', 'milk', 'green_onion'],
+                ingredientsText: '계란 3개, 우유 100ml(종이컵 반 컵), 대파 약간, 소금 1/3스푼, 참기름',
+                steps: [
+                    '전자레인지용 내열 용기에 계란 3개와 우유 100ml를 넣고 알끈이 풀리도록 잘 저어주세요.',
+                    '소금 1/3스푼과 송송 썬 대파를 넣고 한 번 더 섞어줍니다.',
+                    '랩을 씌워 포크로 구멍을 3~4개 뚫은 뒤 전자레인지에서 3분 30초~4분간 돌려주세요.',
+                    '참기름 몇 방울을 떨어뜨리면 푸딩처럼 부드러운 우유 계란찜 완성!'
+                ],
+                tip: '물 대신 우유를 넣으면 훨씬 부드럽고 고소하며 남은 우유 소비에도 딱이에요.'
+            },
+            {
+                id: 8,
+                icon: '🥔',
+                title: '스팸 감자 채볶음',
+                time: '12분',
+                difficulty: '난이도 하',
+                tags: ['potato', 'spam', 'onion', 'green_onion'],
+                ingredientsText: '감자 2개, 스팸(또는 햄) 1/2캔, 양파 1/2개, 소금, 후추, 통깨',
+                steps: [
+                    '감자와 스팸, 양파를 비슷한 두께로 길쭉하게 채 썰어주세요.',
+                    '감자는 찬물에 5분간 담가 전분기를 뺀 뒤 물기를 제거합니다.',
+                    '팬에 기름을 두르고 감자를 먼저 볶다가 반쯤 익으면 스팸과 양파를 넣고 함께 볶아주세요.',
+                    '소금과 후추로 간을 맞추고 통깨를 솔솔 뿌리면 밥도둑 반찬 완성!'
+                ],
+                tip: '감자를 미리 전자레인지에 1분 30초 돌린 뒤 볶으면 부서지지 않고 빨리 익어요.'
+            }
+        ];
+
+        // ==========================================
+        // 2. 상태 관리 및 DOM 참조
+        // ==========================================
+        let selectedIngredients = [];
+
+        const ingredientChipsEl = document.getElementById('ingredientChips');
+        const selectedTextEl = document.getElementById('selectedText');
+        const selectedCountBadgeEl = document.getElementById('selectedCountBadge');
+        const resetIngredientsBtn = document.getElementById('resetIngredientsBtn');
+        const recipeGridEl = document.getElementById('recipeGrid');
+        const recipeCountEl = document.getElementById('recipeCount');
+        const noRecipeEl = document.getElementById('noRecipe');
+
+        // 모달 DOM
+        const recipeModal = document.getElementById('recipeModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+
+        // ==========================================
+        // 3. 식재료 선택 칩 렌더링
+        // ==========================================
+        function renderIngredientChips() {
+            ingredientChipsEl.innerHTML = '';
+            availableIngredients.forEach(ing => {
+                const isSelected = selectedIngredients.includes(ing.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = isSelected
+                    ? 'bg-[#FF8A5B] text-white border-2 border-[#C95426] font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm shadow-sm transform -translate-y-0.5 transition'
+                    : 'bg-[#FFF8EE] hover:bg-[#FFEAD2] text-[#5C3A21] border-2 border-[#E6B88A] font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm transition';
+                btn.textContent = ing.label;
+
+                btn.addEventListener('click', () => {
+                    if (isSelected) {
+                        selectedIngredients = selectedIngredients.filter(id => id !== ing.id);
+                    } else {
+                        selectedIngredients.push(ing.id);
+                    }
+                    renderIngredientChips();
+                    renderRecipes();
+                });
+
+                ingredientChipsEl.appendChild(btn);
+            });
+
+            // 선택 상태 요약 텍스트 업데이트
+            selectedCountBadgeEl.textContent = `${selectedIngredients.length}개 선택됨`;
+            if (selectedIngredients.length === 0) {
+                selectedTextEl.textContent = '현재 전체 인기 냉파 레시피를 보여드리고 있어요!';
+            } else {
+                const names = selectedIngredients.map(id => {
+                    const found = availableIngredients.find(item => item.id === id);
+                    return found ? found.label.replace(/^[^\w가-힣]+/, '') : '';
+                });
+                selectedTextEl.textContent = `선택한 재료(${names.join(', ')})가 들어간 레시피를 찾았어요!`;
+            }
+        }
+
+        // ==========================================
+        // 4. 레시피 카드 렌더링 및 매칭 정렬
+        // ==========================================
+        function renderRecipes() {
+            recipeGridEl.innerHTML = '';
+
+            let displayRecipes = [];
+
+            if (selectedIngredients.length === 0) {
+                displayRecipes = recipes.map(r => ({ ...r, matchCount: 0 }));
+            } else {
+                // 선택한 재료가 1개라도 포함된 레시피를 찾고, 일치하는 재료 개수가 많은 순으로 정렬
+                displayRecipes = recipes
+                    .map(r => {
+                        const matchCount = r.tags.filter(tag => selectedIngredients.includes(tag)).length;
+                        return { ...r, matchCount };
+                    })
+                    .filter(r => r.matchCount > 0)
+                    .sort((a, b) => b.matchCount - a.matchCount);
+            }
+
+            recipeCountEl.textContent = displayRecipes.length;
+
+            if (displayRecipes.length === 0) {
+                noRecipeEl.classList.remove('hidden');
+                return;
+            }
+            noRecipeEl.classList.add('hidden');
+
+            displayRecipes.forEach(recipe => {
+                const card = document.createElement('div');
+                card.className = 'bg-[#FFFDF9] rounded-3xl p-4 sm:p-5 border-4 border-[#E6B88A] shadow-[0_5px_0_rgba(0,0,0,0.25)] flex flex-col justify-between cursor-pointer transition transform hover:-translate-y-1';
+
+                // 재료 태그 뱃지 생성 (선택된 재료는 코랄색 하이라이트)
+                const tagBadges = recipe.tags.map(tagId => {
+                    const found = availableIngredients.find(i => i.id === tagId);
+                    if (!found) return '';
+                    const isMatched = selectedIngredients.includes(tagId);
+                    return isMatched
+                        ? `<span class="text-[11px] bg-[#FF8A5B] text-white px-2 py-0.5 rounded-lg font-bold">${found.label}</span>`
+                        : `<span class="text-[11px] bg-[#FFF1DF] text-[#7A5030] border border-[#E6B88A] px-2 py-0.5 rounded-lg">${found.label}</span>`;
+                }).join(' ');
+
+                const matchBadge = recipe.matchCount > 0
+                    ? `<span class="text-[11px] bg-[#E6FCF5] text-[#087F5B] border border-[#96F2D7] px-2.5 py-0.5 rounded-full font-bold">✨ 재료 ${recipe.matchCount}개 일치!</span>`
+                    : `<span class="text-[11px] bg-[#FFF3BF] text-[#D9480F] border border-[#FFD43B] px-2.5 py-0.5 rounded-full font-bold">⏱️ ${recipe.time}</span>`;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-2xl sm:text-3xl bg-[#FFF1DF] border-2 border-[#E6B88A] w-12 h-12 rounded-2xl flex items-center justify-center shadow-inner shrink-0">
+                                    ${recipe.icon}
+                                </span>
+                                <div>
+                                    <h3 class="font-bold text-[#5C3A21] text-base sm:text-lg leading-snug">${recipe.title}</h3>
+                                    <span class="text-[11px] text-[#A3744F]">⏱️ ${recipe.time} · ${recipe.difficulty}</span>
+                                </div>
+                            </div>
+                            <div class="shrink-0">${matchBadge}</div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5 mt-3 pt-3 border-t-2 border-dashed border-[#F0D5B8]">
+                            ${tagBadges}
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex justify-end">
+                        <span class="text-xs bg-[#FFEAD2] text-[#7A5030] font-bold py-1.5 px-3.5 rounded-xl flex items-center">
+                            <i class="fa-solid fa-book-open mr-1.5 text-[#FF8A5B]"></i> 조리법 보기
+                        </span>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => openRecipeModal(recipe));
+                recipeGridEl.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // 5. 레시피 상세 모달 열기/닫기
+        // ==========================================
+        function openRecipeModal(recipe) {
+            document.getElementById('modalIcon').textContent = recipe.icon;
+            document.getElementById('modalTitle').textContent = recipe.title;
+            document.getElementById('modalMeta').textContent = `조리시간 ${recipe.time} · ${recipe.difficulty}`;
+            document.getElementById('modalIngredients').textContent = recipe.ingredientsText;
+            document.getElementById('modalTip').textContent = recipe.tip;
+
+            const stepsEl = document.getElementById('modalSteps');
+            stepsEl.innerHTML = '';
+            recipe.steps.forEach((stepText, idx) => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start gap-2.5 bg-[#FFFDF9] p-2.5 rounded-xl border border-[#F0D5B8]';
+                li.innerHTML = `
+                    <span class="w-6 h-6 rounded-full bg-[#FF8A5B] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                    <span class="leading-relaxed">${stepText}</span>
+                `;
+                stepsEl.appendChild(li);
+            });
+
+            recipeModal.classList.remove('hidden');
+            recipeModal.classList.add('flex');
+        }
+
+        function closeRecipeModal() {
+            recipeModal.classList.add('hidden');
+            recipeModal.classList.remove('flex');
+        }
+
+        // 이벤트 리스너 등록
+        resetIngredientsBtn.addEventListener('click', () => {
+            selectedIngredients = [];
+            renderIngredientChips();
+            renderRecipes();
+        });
+
+        closeModalBtn.addEventListener('click', closeRecipeModal);
+        recipeModal.addEventListener('click', (e) => {
+            if (e.target === recipeModal) closeRecipeModal();
+        });
+
+        // 초기화 실행
+        window.addEventListener('DOMContentLoaded', () => {
+            renderIngredientChips();
+            renderRecipes();
+        });
+    </script>
+</body></html>
